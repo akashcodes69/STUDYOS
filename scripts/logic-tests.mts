@@ -358,10 +358,19 @@ test("day stats roll lectures, questions and chapter breakdown together", () => 
   assert.equal(stats.lecturesTarget, 3);
   assert.equal(stats.lecturesCompleted, 2);
   assert.equal(stats.questionsPracticed, 10); // 6 + 4; the open set is excluded
+  assert.equal(stats.questionsTarget, 15); // includes 5 assigned but unfinished questions
+  assert.equal(stats.workCompleted, 12); // 2 lectures + 10 questions
+  assert.equal(stats.workTarget, 18); // 3 lectures + 15 questions
   assert.equal(stats.breakdown.length, 2);
+  const physicsChapter = stats.breakdown.find((item) => item.chapterId === CHAPTER)!;
+  assert.equal(physicsChapter.lecturesTarget, 3);
+  assert.equal(physicsChapter.questionsTarget, 11);
+  assert.equal(physicsChapter.workCompleted, 8);
+  assert.equal(physicsChapter.workTarget, 14);
   assert.equal(stats.chaptersPracticed[CHAPTER], 6);
   assert.equal(stats.allDone, false);
   assert.equal(gaugePct(stats.lecturesCompleted, stats.lecturesTarget), 67);
+  assert.equal(gaugePct(stats.workCompleted, stats.workTarget), 67);
 });
 
 test("a day is complete only when it has items and all are done", () => {

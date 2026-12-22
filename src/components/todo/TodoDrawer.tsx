@@ -49,10 +49,9 @@ export default function TodoDrawer() {
 
   const todos = todosFor(selectedDate);
   const stats = statsFor(selectedDate);
-  const pct =
-    stats.lecturesTarget > 0
-      ? Math.round((stats.lecturesCompleted / stats.lecturesTarget) * 100)
-      : 0;
+  const pct = stats.workTarget > 0
+    ? Math.round((stats.workCompleted / stats.workTarget) * 100)
+    : 0;
   const celebrate = stats.allDone && !moraleShownFor(selectedDate);
 
   const navButton =
@@ -146,7 +145,7 @@ export default function TodoDrawer() {
               Universal daily goal
             </span>
             <span className="font-semibold text-[12px] text-primary">
-              {stats.lecturesCompleted}/{stats.lecturesTarget}
+              {stats.workCompleted}/{stats.workTarget}
             </span>
           </div>
           <div className="mt-2 h-[6px] w-full overflow-hidden rounded-full border border-border-medium bg-surface">
@@ -156,7 +155,7 @@ export default function TodoDrawer() {
             />
           </div>
           <p className="mt-2 text-[10px] text-muted">
-            Question practice today {stats.questionsPracticed}
+            Lectures {stats.lecturesCompleted}/{stats.lecturesTarget} · Questions {stats.questionsPracticed}/{stats.questionsTarget}
           </p>
         </div>
 

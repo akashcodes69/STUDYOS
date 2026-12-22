@@ -13,7 +13,7 @@ export default function MobileGoalBar() {
   const { selectedDate, today, statsFor, setDrawerOpen } = useStudy();
   const date = selectedDate || today;
   const stats = statsFor(date);
-  const pct = gaugePct(stats.lecturesCompleted, stats.lecturesTarget);
+  const pct = gaugePct(stats.workCompleted, stats.workTarget);
 
   return (
     <section className="flex items-center gap-4 rounded-card border border-hairline bg-surface p-4 lg:hidden">
@@ -25,10 +25,10 @@ export default function MobileGoalBar() {
           Daily goal
         </p>
         <p className="mt-1 text-[11px] text-primary">
-          Lectures today {stats.lecturesCompleted}/{stats.lecturesTarget}
+          Work today {stats.workCompleted}/{stats.workTarget}
         </p>
         <p className="mt-[2px] text-[10px] text-muted">
-          Question practice {stats.questionsPracticed}
+          Questions {stats.questionsPracticed}/{stats.questionsTarget}
         </p>
       </div>
       <button

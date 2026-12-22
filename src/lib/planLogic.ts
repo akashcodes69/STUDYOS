@@ -53,13 +53,23 @@ export interface DayStats {
   lecturesCompleted: number;
   lecturesTarget: number;
   questionsPracticed: number;
+  questionsTarget: number;
+  /** Assigned lectures plus questions, used by every daily goal meter. */
+  workCompleted: number;
+  workTarget: number;
   chaptersPracticed: Record<string, number>;
-  /** Chapter labels with their practised question counts, for the tooltip. */
+  /** Per-chapter assigned and completed work, for daily-goal breakdowns. */
   breakdown: {
+    key: string;
     chapterId: string;
     chapterTitle: string;
     subject: string;
-    questions: number;
+    lecturesCompleted: number;
+    lecturesTarget: number;
+    questionsCompleted: number;
+    questionsTarget: number;
+    workCompleted: number;
+    workTarget: number;
   }[];
   allDone: boolean;
 }
@@ -69,45 +79,70 @@ export function dayStats(todos: Todo[]): DayStats {
   const lectureTodos = todos.filter((todo) => todo.kind === "lecture");
   const completedLectures = lectureTodos.filter((todo) => todo.completed);
 
-  const practices = new Map<
-    string,
-    { chapterTitle: string; subject: string; questions: number }
-  >();
+  const chapters = new Map<string, {
+    chapterId: string;
+    chapterTitle: string;
+    subject: string;
+    lecturesCompleted: number;
+    lecturesTarget: number;
+    questionsCompleted: number;
+    questionsTarget: number;
+  }>();
   let questionsPracticed = 0;
+  let questionsTarget = 0;
 
   for (const todo of todos) {
-    if (todo.kind !== "pyq") continue;
-    const done = completedQuestionsOf(todo);
-    if (done <= 0) continue;
-    questionsPracticed += done;
-    const current = practices.get(todo.chapterId);
-    if (current) {
-      current.questions += done;
-    } else {
-      practices.set(todo.chapterId, {
+    if (todo.kind !== "lecture" && todo.kind !== "pyq") continue;
+    const key = `${todo.subject}:${todo.chapterId}`;
+    let chapter = chapters.get(key);
+    if (!chapter) {
+      chapter = {
+        chapterId: todo.chapterId,
         chapterTitle: todo.chapterTitle,
         subject: todo.subject,
-        questions: done,
-      });
+        lecturesCompleted: 0,
+        lecturesTarget: 0,
+        questionsCompleted: 0,
+        questionsTarget: 0,
+      };
+      chapters.set(key, chapter);
+    }
+    if (todo.kind === "lecture") {
+      chapter.lecturesTarget += 1;
+      if (todo.completed) chapter.lecturesCompleted += 1;
+    } else {
+      const done = completedQuestionsOf(todo);
+      questionsPracticed += done;
+      questionsTarget += todo.amount;
+      chapter.questionsCompleted += done;
+      chapter.questionsTarget += todo.amount;
     }
   }
 
-  const breakdown = [...practices.entries()]
-    .map(([chapterId, value]) => ({
-      chapterId,
-      chapterTitle: value.chapterTitle,
-      subject: value.subject,
-      questions: value.questions,
+  const breakdown = [...chapters.entries()]
+    .map(([key, chapter]) => ({
+      ...chapter,
+      key,
+      workCompleted: chapter.lecturesCompleted + chapter.questionsCompleted,
+      workTarget: chapter.lecturesTarget + chapter.questionsTarget,
     }))
-    .sort((a, b) => b.questions - a.questions);
+    .sort((a, b) => b.workTarget - a.workTarget);
 
   const chaptersPracticed: Record<string, number> = {};
-  for (const item of breakdown) chaptersPracticed[item.chapterId] = item.questions;
+  for (const item of breakdown) {
+    if (item.questionsCompleted > 0) {
+      chaptersPracticed[item.chapterId] =
+        (chaptersPracticed[item.chapterId] ?? 0) + item.questionsCompleted;
+    }
+  }
 
   return {
     lecturesCompleted: completedLectures.length,
     lecturesTarget: lectureTodos.length,
     questionsPracticed,
+    questionsTarget,
+    workCompleted: completedLectures.length + questionsPracticed,
+    workTarget: lectureTodos.length + questionsTarget,
     chaptersPracticed,
     breakdown,
     allDone: todos.length > 0 && todos.every((todo) => todo.completed),

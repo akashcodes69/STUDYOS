@@ -6,9 +6,8 @@ import { gaugePct } from "@/lib/planLogic";
 import { useStudy } from "@/lib/store";
 
 /**
- * Chunk 1 — the universal daily goal gauge (one goal across all subjects) with
- * the hover/focus breakdown: "Lectures completed today X/Y" plus today's
- * question practice per chapter.
+ * Universal daily goal across assigned lectures and questions, with a
+ * per-chapter work breakdown on hover/focus.
  */
 export default function DailyGoalGauge() {
   const { selectedDate, today, statsFor } = useStudy();
@@ -16,8 +15,8 @@ export default function DailyGoalGauge() {
 
   const date = selectedDate || today;
   const stats = statsFor(date);
-  const pct = gaugePct(stats.lecturesCompleted, stats.lecturesTarget);
-  const complete = stats.lecturesTarget > 0 && stats.lecturesCompleted >= stats.lecturesTarget;
+  const pct = gaugePct(stats.workCompleted, stats.workTarget);
+  const complete = stats.workTarget > 0 && stats.workCompleted >= stats.workTarget;
 
   return (
     <div
@@ -47,7 +46,7 @@ export default function DailyGoalGauge() {
             Daily goal
           </span>
           <span className="mt-[2px] text-[10px] text-muted">
-            Lectures today {stats.lecturesCompleted}/{stats.lecturesTarget}
+            Work today {stats.workCompleted}/{stats.workTarget}
           </span>
         </ArcGauge>
       </button>
@@ -62,25 +61,25 @@ export default function DailyGoalGauge() {
             Daily goal · all subjects
           </p>
           <p className="mt-2 text-[12px] font-medium text-primary">
-            Lectures completed today {stats.lecturesCompleted}/{stats.lecturesTarget}
+            Work completed today {stats.workCompleted}/{stats.workTarget}
           </p>
           <p className="mt-[2px] text-[10px] text-muted">
-            {stats.lecturesTarget === 0
-              ? "No lectures assigned to this day yet."
+            {stats.workTarget === 0
+              ? "No lectures or questions assigned to this day yet."
               : complete
                 ? "Daily goal cleared — well done."
-                : `${stats.lecturesTarget - stats.lecturesCompleted} lecture${
-                    stats.lecturesTarget - stats.lecturesCompleted === 1 ? "" : "s"
+                : `${stats.workTarget - stats.workCompleted} assigned item${
+                    stats.workTarget - stats.workCompleted === 1 ? "" : "s"
                   } left today.`}
           </p>
 
           <div className="mt-3 border-t border-hairline pt-3">
             <div className="flex items-baseline justify-between">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
-                Question practice today
+                Question practice
               </span>
               <span className="font-semibold text-[12px] text-primary">
-                {stats.questionsPracticed}
+                {stats.questionsPracticed}/{stats.questionsTarget}
               </span>
             </div>
 
@@ -89,15 +88,19 @@ export default function DailyGoalGauge() {
                 No practice logged yet for this day.
               </p>
             ) : (
-              <ul className="mt-2 flex flex-col gap-[6px]">
+              <ul className="mt-2 flex max-h-64 flex-col gap-2 overflow-y-auto">
                 {stats.breakdown.map((item) => (
-                  <li key={item.chapterId} className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 flex-1 truncate text-[11px] text-primary">
-                      {item.chapterTitle}
-                    </span>
-                    <span className="shrink-0 rounded-pill bg-success-soft-strong px-[7px] py-[2px] text-[10px] font-semibold text-success">
-                      {item.questions} q
-                    </span>
+                  <li key={item.key} className="rounded-control bg-surface-subtle px-2 py-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 flex-1 truncate text-[10px] text-primary">{item.chapterTitle}</span>
+                      <span className="shrink-0 text-[9px] font-semibold text-muted">{item.workCompleted}/{item.workTarget}</span>
+                    </div>
+                    <div className="mt-1 h-1 overflow-hidden rounded-full bg-surface-muted">
+                      <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${gaugePct(item.workCompleted, item.workTarget)}%` }} />
+                    </div>
+                    <p className="mt-1 text-[8px] text-muted">
+                      {item.lecturesCompleted}/{item.lecturesTarget} lectures · {item.questionsCompleted}/{item.questionsTarget} questions
+                    </p>
                   </li>
                 ))}
               </ul>

@@ -478,3 +478,9 @@ Request: expose the PYQ section before lectures finish (collapsed until clicked 
 - Preloaded the supplied 1m, 2m, 3m, 5m, and CBQ totals for Physics chapters 3–9 only.
 - Existing hydration applies those exact totals to the targeted sections while preserving other chapter totals, study logs, and active subject. Added a regression test for both the totals and preservation behavior.
 
+## Session 10 — 2026-12-22 (Daily goal includes assigned questions)
+
+- Daily goal completion now uses completed versus assigned lectures plus question counts across the sidebar, mobile bar, and Todo drawer.
+- Added per-chapter daily work bars with lecture and question breakdowns to the goal tooltip; question progress includes partial completions.
+- The daily checklist now shows completed/assigned questions. Custom tasks remain part of the all-done celebration check, while the work goal covers lectures and questions as requested.
+

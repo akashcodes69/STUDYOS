@@ -177,3 +177,9 @@ Supplied totals are preloaded for Physics chapters 3–9. Hydration updates only
 
 Verification for the preload: `npm test` (38 passed), `npm run lint` (0 errors, 2 pre-existing warnings), `npm run build` (passed), and `git diff --check` (clean).
 
+## Latest update — Daily goal work progress
+
+Daily goal meters now include completed/assigned lectures and questions. The goal tooltip breaks this down by chapter with individual bars; question progress counts partial completion.
+
+Verification: `npm test` (38 passed), `npm run lint` (0 errors, 2 pre-existing warnings), and `npm run build` (passed).
+

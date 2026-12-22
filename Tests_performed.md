@@ -305,3 +305,10 @@ Run `npm run dev` and confirm:
 39. `npm run build` → ✅ production build completed.
 40. `git diff --check` → ✅ clean (only Git line-ending notices for tracked files).
 
+## T6 · Daily goal includes question work (2026-12-22)
+
+41. `npm test` → ✅ 38 passed, 0 failed; verifies assigned and completed counts for lectures and questions, including chapter rollups.
+42. `npm run lint` → ✅ 0 errors; 2 existing warnings in `src/lib/store.tsx`.
+43. `npm run build` → ✅ production build completed.
+44. `git diff --check` → ✅ clean (Git emitted only LF-to-CRLF notices for the documentation files).
+

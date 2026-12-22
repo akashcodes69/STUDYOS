@@ -58,7 +58,7 @@ export default function TodayChecklist() {
             LECTURES
           </span>
           <span className={chip}>
-            <span className="font-semibold text-primary">{stats.questionsPracticed}</span>
+            <span className="font-semibold text-primary">{stats.questionsPracticed}/{stats.questionsTarget}</span>
             QUESTIONS
           </span>
           {isToday ? null : (
