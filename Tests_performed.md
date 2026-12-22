@@ -298,3 +298,10 @@ Run `npm run dev` and confirm:
 35. `git diff --check` → ✅ clean (Git reports only the existing LF-to-CRLF notices for documentation files).
 36. Manual browser check not run: numeric entry bounds and per-section All allocation behavior are covered by code review; no browser interaction was performed.
 
+## T5 · Physics question-total preload (2026-12-22)
+
+37. `npm test` → ✅ 38 passed, 0 failed, including the targeted totals and unrelated-data preservation regression.
+38. `npm run lint` → ✅ 0 errors; 2 existing warnings in `src/lib/store.tsx`.
+39. `npm run build` → ✅ production build completed.
+40. `git diff --check` → ✅ clean (only Git line-ending notices for tracked files).
+

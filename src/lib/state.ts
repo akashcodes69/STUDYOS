@@ -1,5 +1,6 @@
 import { DEFAULT_CHAPTER_LECTURES, SUBJECTS } from "./curriculum.ts";
 import { getPreloadedLectures } from "./preloadLectures.ts";
+import { getPreloadedQuestionTotal } from "./preloadQuestionTotals.ts";
 import {
   buildDailyLog,
   clampCount,
@@ -34,13 +35,20 @@ export function createPyqSetState(pyq: ChapterSeed["pyqs"][number]): PyqSetState
 export function createChapterState(
   seed: ChapterSeed,
   preloadedLectures: number | null = null,
+  subject?: SubjectName,
 ): ChapterState {
   return {
     lectures: clampCount(preloadedLectures ?? DEFAULT_CHAPTER_LECTURES),
     lecturesSaved: preloadedLectures != null,
     lectureAssign: null,
     lectureDoneHistory: [],
-    pyqs: seed.pyqs.map(createPyqSetState),
+    pyqs: seed.pyqs.map((pyq) => {
+      const state = createPyqSetState(pyq);
+      const preloadedTotal = subject
+        ? getPreloadedQuestionTotal(subject, seed.chapterNumber, pyq.id)
+        : null;
+      return preloadedTotal === null ? state : { ...state, total: preloadedTotal };
+    }),
   };
 }
 
@@ -66,7 +74,7 @@ export function createInitialState(): StudyState {
     const subjectChapters: Record<string, ChapterState> = {};
     for (const chapter of subject.chapters) {
       const preloaded = getPreloadedLectures(subject.name, chapter.title);
-      subjectChapters[chapter.id] = createChapterState(chapter, preloaded);
+      subjectChapters[chapter.id] = createChapterState(chapter, preloaded, subject.name);
     }
     chapters[subject.name] = subjectChapters;
 
@@ -169,7 +177,7 @@ export function hydrateState(loaded: StudyState | null): StudyState {
     const subjectChapters: Record<string, ChapterState> = {};
     for (const chapter of subject.chapters) {
       const stored = storedSubject[chapter.id];
-      const fresh = createChapterState(chapter);
+      const fresh = createChapterState(chapter, null, subject.name);
       if (!stored) {
         subjectChapters[chapter.id] = fresh;
         continue;
@@ -179,12 +187,13 @@ export function hydrateState(loaded: StudyState | null): StudyState {
         return storedPyq
           ? {
               ...pyq,
-              total: clampQuestions(storedPyq.total),
+              total: getPreloadedQuestionTotal(subject.name, chapter.chapterNumber, pyq.id)
+                ?? clampQuestions(storedPyq.total),
               done: Boolean(storedPyq.done),
               assignedDate: storedPyq.assignedDate ?? null,
               assignedSource: storedPyq.assignedSource ?? null,
             }
-          : createPyqSetState(pyq);
+          : fresh.pyqs.find((item) => item.id === pyq.id) ?? createPyqSetState(pyq);
       });
       subjectChapters[chapter.id] = {
         lectures: clampCount(stored.lectures ?? fresh.lectures),

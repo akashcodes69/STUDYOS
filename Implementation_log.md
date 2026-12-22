@@ -473,3 +473,8 @@ Request: expose the PYQ section before lectures finish (collapsed until clicked 
 - Added a per-section **All** action in the allocation panel that selects all currently unassigned questions for that section.
 - The controls reuse the existing stepper, allocation validation, Todo logging, and persistence paths.
 
+## Session 9 — 2026-12-22 (Physics question-total preload)
+
+- Preloaded the supplied 1m, 2m, 3m, 5m, and CBQ totals for Physics chapters 3–9 only.
+- Existing hydration applies those exact totals to the targeted sections while preserving other chapter totals, study logs, and active subject. Added a regression test for both the totals and preservation behavior.
+

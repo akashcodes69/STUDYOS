@@ -171,3 +171,9 @@ npm test         # logic + persistence tests (node)
 
 Question totals and date allocation amounts support direct numeric entry alongside +/- controls. Allocation sections have an **All** action that selects their remaining available questions. Verification: `npm test`, `npm run lint`, and `npm run build`.
 
+## Latest update — Physics question totals
+
+Supplied totals are preloaded for Physics chapters 3–9. Hydration updates only these targeted question totals and retains other saved chapters, subjects, logs, and active subject.
+
+Verification for the preload: `npm test` (38 passed), `npm run lint` (0 errors, 2 pre-existing warnings), `npm run build` (passed), and `git diff --check` (clean).
+

@@ -58,7 +58,7 @@ import {
   loadState,
   saveState,
 } from "../src/lib/storage.ts";
-import { hydrateState } from "../src/lib/state.ts";
+import { createInitialState, hydrateState } from "../src/lib/state.ts";
 import type { PyqSetState, StudyState, Todo } from "../src/lib/types.ts";
 
 let passed = 0;
@@ -193,6 +193,39 @@ test("curriculum mirrors the cbsedatabaseprefetch.json chapter lists", () => {
   assert.equal(chaptersOf("Mathematics")[0].title, "Relations and Functions");
   assert.equal(findChapter("Chemistry", "solutions")?.title, "Solutions");
   assert.equal(findChapter("Physics", "does-not-exist"), undefined);
+});
+
+test("Physics question totals preload only chapters 3–9 and preserve unrelated saved data", () => {
+  const expected = [
+    [53, 46, 30, 7, 3],
+    [67, 35, 29, 12, 4],
+    [21, 13, 6, 0, 1],
+    [39, 17, 23, 9, 2],
+    [52, 17, 22, 13, 3],
+    [32, 27, 27, 0, 1],
+    [34, 41, 38, 20, 3],
+  ];
+  const ids = ["m1", "m2", "m3", "m5", "cb"];
+  const fresh = createInitialState();
+  const physics = chaptersOf("Physics");
+  for (let number = 3; number <= 9; number++) {
+    const chapter = physics.find((item) => item.chapterNumber === number)!;
+    assert.deepEqual(
+      ids.map((id) => fresh.chapters.Physics[chapter.id].pyqs.find((item) => item.id === id)?.total),
+      expected[number - 3],
+    );
+  }
+
+  const unrelated = chaptersOf("Chemistry")[0];
+  const saved = createInitialState();
+  saved.chapters.Chemistry[unrelated.id].pyqs[0].total = 77;
+  const physicsChapter = physics.find((item) => item.chapterNumber === 3)!;
+  saved.chapters.Physics[physicsChapter.id].pyqs[0].total = 1;
+  saved.activeSubject = "Mathematics";
+  const hydrated = hydrateState(saved);
+  assert.equal(hydrated.chapters.Physics[physicsChapter.id].pyqs[0].total, 53);
+  assert.equal(hydrated.chapters.Chemistry[unrelated.id].pyqs[0].total, 77);
+  assert.equal(hydrated.activeSubject, "Mathematics");
 });
 
 test("sortByPriority orders chapters P1 → P2 → P3, stable by chapter number", () => {

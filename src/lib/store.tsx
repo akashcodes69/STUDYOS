@@ -822,7 +822,7 @@ export function StudyProvider({ children }: { children: ReactNode }) {
       const found = state.chapters[subject]?.[chapterId];
       if (found) return found;
       const seed = findChapter(subject, chapterId) ?? SUBJECTS[0].chapters[0];
-      return createChapterState(seed);
+      return createChapterState(seed, null, subject);
     },
     [state.chapters],
   );
