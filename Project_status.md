@@ -166,3 +166,8 @@ npm test         # logic + persistence tests (node)
 3. Optional future work (not requested yet): the plan §8 "Clear day" control, backend sync,
    per-subject daily goals, log export, drawer keyboard shortcuts.
 
+
+## Latest update — Question entry controls
+
+Question totals and date allocation amounts support direct numeric entry alongside +/- controls. Allocation sections have an **All** action that selects their remaining available questions. Verification: `npm test`, `npm run lint`, and `npm run build`.
+

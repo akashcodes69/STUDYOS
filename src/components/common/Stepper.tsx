@@ -11,6 +11,7 @@ interface StepperProps {
   max?: number;
   label: string;
   disabled?: boolean;
+  editable?: boolean;
 }
 
 /**
@@ -26,6 +27,7 @@ export default function Stepper({
   max = MAX_COUNT,
   label,
   disabled = false,
+  editable = false,
 }: StepperProps) {
   const isLarge = size === "lg";
   const atMin = value <= min;
@@ -69,6 +71,34 @@ export default function Stepper({
           −
         </span>
       </button>
+      {editable ? (
+        <input
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          aria-label={`Edit ${label}`}
+          disabled={disabled}
+          key={value}
+          defaultValue={value}
+          onBlur={(event) => {
+            const input = event.currentTarget;
+            const raw = input.value;
+            const parsed = Number(raw);
+            const next = raw.trim() === "" || !Number.isFinite(parsed)
+              ? value
+              : Math.max(min, Math.min(max, Math.round(parsed)));
+            if (input) input.value = String(next);
+            if (next !== value) onChange(next);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+          }}
+          className={`min-w-0 flex-1 bg-transparent text-center font-semibold leading-none text-primary outline-none ${
+            isLarge ? "text-[13px]" : "text-[12px]"
+          } disabled:opacity-50`}
+        />
+      ) : (
       <span
         aria-live="polite"
         className={`flex-1 text-center font-semibold leading-none text-primary ${
@@ -77,6 +107,7 @@ export default function Stepper({
       >
         {value}
       </span>
+      )}
       <button
         type="button"
         onClick={() => change(1)}

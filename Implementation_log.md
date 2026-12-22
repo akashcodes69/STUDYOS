@@ -466,3 +466,10 @@ Request: expose the PYQ section before lectures finish (collapsed until clicked 
 | Production build | `npm run build` | ✅ compiles + typechecks + prerenders `/` |
 
 
+
+## Session 8 — 2026-12-22 (Question entry controls)
+
+- Added direct numeric editing to question totals and date allocation counts, with bounds enforced on blur/Enter.
+- Added a per-section **All** action in the allocation panel that selects all currently unassigned questions for that section.
+- The controls reuse the existing stepper, allocation validation, Todo logging, and persistence paths.
+

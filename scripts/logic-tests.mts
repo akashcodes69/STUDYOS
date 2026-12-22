@@ -183,6 +183,7 @@ test("curriculum mirrors the cbsedatabaseprefetch.json chapter lists", () => {
       subject.chapters[0].pyqs.map((pyq) => pyq.label),
       [
         "1 marker questions",
+        "2 marker questions",
         "3 marker questions",
         "5 marker questions",
         "4 mark case-based questions",

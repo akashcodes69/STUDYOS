@@ -103,6 +103,7 @@ export default function PyqChecklist({ subject, chapter, defaultOpen }: PyqCheck
                 <Stepper
                   value={pyq.total}
                   max={MAX_QUESTIONS}
+                  editable
                   label={`${pyq.label} total`}
                   onChange={(next) => setPyqTotal(chapter.id, pyq.id, next)}
                 />

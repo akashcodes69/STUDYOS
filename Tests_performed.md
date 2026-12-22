@@ -289,3 +289,12 @@ Run `npm run dev` and confirm:
 30. Manual: local + cloud both exist → AuthPrompt appears → user chooses version → data preserved
 31. Manual: logout → clears local state → login restores from cloud
 
+
+## T4 · Question entry controls (2026-12-22)
+
+32. `npm test` → ✅ 37 passed, 0 failed.
+33. `npm run lint` → ✅ 0 errors; 2 existing warnings in `src/lib/store.tsx` (`clearSyncResolved` unused and an unused eslint-disable directive).
+34. `npm run build` → ✅ production build completed.
+35. `git diff --check` → ✅ clean (Git reports only the existing LF-to-CRLF notices for documentation files).
+36. Manual browser check not run: numeric entry bounds and per-section All allocation behavior are covered by code review; no browser interaction was performed.
+

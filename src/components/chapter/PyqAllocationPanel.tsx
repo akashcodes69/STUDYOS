@@ -77,12 +77,24 @@ export default function PyqAllocationPanel({
                 <Stepper
                   value={used}
                   max={section.remaining}
+                  editable
                   label={`${section.label} for ${dayLabel}`}
                   disabled={section.remaining <= 0}
                   onChange={(next) =>
                     setCounts((current) => ({ ...current, [section.id]: next }))
                   }
                 />
+                <button
+                  type="button"
+                  disabled={section.remaining <= 0}
+                  onClick={() =>
+                    setCounts((current) => ({ ...current, [section.id]: section.remaining }))
+                  }
+                  className="rounded-stepper border border-border-medium px-2 py-1 text-[9px] font-semibold text-accent transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-label={`Select all ${section.remaining} remaining ${section.label}`}
+                >
+                  All
+                </button>
               </div>
             );
           })}
