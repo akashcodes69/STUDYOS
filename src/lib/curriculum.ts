@@ -35,6 +35,7 @@ interface JsonData {
  */
 const PYQ_TEMPLATE = [
   { id: "m1", label: "1 marker questions", defaultTotal: 8 },
+  { id: "m2", label: "2 marker questions", defaultTotal: 6 },
   { id: "m3", label: "3 marker questions", defaultTotal: 6 },
   { id: "m5", label: "5 marker questions", defaultTotal: 4 },
   { id: "cb", label: "4 mark case-based questions", defaultTotal: 3 },

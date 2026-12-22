@@ -82,7 +82,7 @@ export default function PyqChecklist({ subject, chapter, defaultOpen }: PyqCheck
         className="flex min-h-[32px] w-full flex-wrap items-center gap-3 text-left transition-colors hover:opacity-90"
       >
         <p className="flex-1 text-[11px] font-medium tracking-[0.14em] text-accent">
-          02&nbsp;&nbsp;/&nbsp;&nbsp;PYQ PRACTICE
+          02&nbsp;&nbsp;/&nbsp;&nbsp;QUESTIONS &amp; PYQ PRACTICE
         </p>
         <p className="text-[10px] text-muted">{summary}</p>
         <span className="text-[18px] leading-none text-muted" aria-hidden="true">
