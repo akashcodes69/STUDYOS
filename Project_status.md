@@ -183,3 +183,9 @@ Daily goal meters now include completed/assigned lectures and questions. The goa
 
 Verification: `npm test` (38 passed), `npm run lint` (0 errors, 2 pre-existing warnings), and `npm run build` (passed).
 
+## Latest update — Question allocation popup
+
+The assignment popup escapes chapter overflow clipping, stays inside the viewport, and scrolls its section list while keeping the Add action visible. All controls remain beside their counters on narrow screens.
+
+Verification: `npm test` (39 passed), `npm run lint` (0 errors, 2 pre-existing warnings in `store.tsx`), and `npm run build` (passed).
+

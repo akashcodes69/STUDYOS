@@ -312,3 +312,10 @@ Run `npm run dev` and confirm:
 43. `npm run build` → ✅ production build completed.
 44. `git diff --check` → ✅ clean (Git emitted only LF-to-CRLF notices for the documentation files).
 
+## T7 · Question allocation popup (2026-12-23)
+
+45. `npm test` → ✅ 39 passed, 0 failed; includes viewport placement and flip-above regression cases.
+46. `npm run lint` → ✅ 0 errors; reports 2 pre-existing warnings in `src/lib/store.tsx`.
+47. `npm run build` → ✅ production build completed.
+48. `git diff --check` → ✅ clean (only Git line-ending notices for documentation files).
+

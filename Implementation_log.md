@@ -484,3 +484,9 @@ Request: expose the PYQ section before lectures finish (collapsed until clicked 
 - Added per-chapter daily work bars with lecture and question breakdowns to the goal tooltip; question progress includes partial completions.
 - The daily checklist now shows completed/assigned questions. Custom tasks remain part of the all-done celebration check, while the work goal covers lectures and questions as requested.
 
+## Session 11 — 2026-12-23 (Question allocation popover)
+
+- Moved the allocation dialog into a body portal so the chapter card's `overflow-hidden` no longer clips its controls.
+- Positioned the dialog within the viewport, flipping it above lower anchors as needed. The section list scrolls independently while the selection summary and Add button stay visible.
+- Switched section rows to a compact grid so All actions stay alongside their counters on narrow layouts; added viewport placement regression coverage.
+
