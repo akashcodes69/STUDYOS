@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import PyqAllocationPanel from "@/components/chapter/PyqAllocationPanel";
 import CalendarPopover from "@/components/common/CalendarPopover";
 import Stepper from "@/components/common/Stepper";
@@ -51,6 +51,7 @@ export default function PyqChecklist({ subject, chapter, defaultOpen }: PyqCheck
   const open = userChoice ?? defaultOpen;
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [target, setTarget] = useState<AssignTarget | null>(null);
+  const allocationAnchor = useRef<HTMLDivElement>(null);
 
   const state = chapterState(subject, chapter.id);
   const stats = pyqStats(chapter.id);
@@ -112,7 +113,7 @@ export default function PyqChecklist({ subject, chapter, defaultOpen }: PyqCheck
           </div>
 
           {/* Assigning is the most important action for questions */}
-          <div className="relative flex flex-col gap-2 rounded-control border border-hairline bg-surface-subtle p-3">
+          <div ref={allocationAnchor} className="relative flex flex-col gap-2 rounded-control border border-hairline bg-surface-subtle p-3">
             <div className="flex flex-wrap items-center gap-2">
               <p className="min-w-[150px] flex-1 text-[11px] font-medium text-primary">
                 Assign questions to a day
@@ -172,6 +173,7 @@ export default function PyqChecklist({ subject, chapter, defaultOpen }: PyqCheck
                 dayLabel={target.label}
                 date={target.date}
                 sections={stats.sections}
+                anchorRef={allocationAnchor}
                 onClose={() => setTarget(null)}
                 onConfirm={(counts) =>
                   addPyqAllocations(

@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import type { RefObject } from "react";
 import Stepper from "@/components/common/Stepper";
+import { popoverPlacement } from "@/lib/popoverPosition";
 import type { PyqSectionStats } from "@/lib/types";
 
 interface PyqAllocationPanelProps {
@@ -9,6 +12,7 @@ interface PyqAllocationPanelProps {
   dayLabel: string;
   date: string;
   sections: PyqSectionStats[];
+  anchorRef: RefObject<HTMLDivElement | null>;
   onConfirm: (counts: Record<string, number>) => void;
   onClose: () => void;
 }
@@ -26,10 +30,44 @@ export default function PyqAllocationPanel({
   dayLabel,
   date,
   sections,
+  anchorRef,
   onConfirm,
   onClose,
 }: PyqAllocationPanelProps) {
   const [counts, setCounts] = useState<Record<string, number>>(() => emptyCounts(sections));
+  const [position, setPosition] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+
+    const updatePosition = () => {
+      const rect = anchor.getBoundingClientRect();
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
+      setPosition(popoverPlacement(
+        { top: rect.top, left: rect.left },
+        { width: viewportWidth, height: viewportHeight },
+      ));
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    window.visualViewport?.addEventListener("resize", updatePosition);
+    window.visualViewport?.addEventListener("scroll", updatePosition);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+      window.visualViewport?.removeEventListener("resize", updatePosition);
+      window.visualViewport?.removeEventListener("scroll", updatePosition);
+    };
+  }, [anchorRef]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -42,7 +80,9 @@ export default function PyqAllocationPanel({
   const total = sections.reduce((sum, section) => sum + (counts[section.id] ?? 0), 0);
   const nothingLeft = sections.every((section) => section.remaining <= 0);
 
-  return (
+  if (!position || typeof document === "undefined") return null;
+
+  return createPortal((
     <>
       <button
         type="button"
@@ -53,24 +93,27 @@ export default function PyqAllocationPanel({
       <div
         role="dialog"
         aria-label={`Add questions to ${dayLabel}`}
-        className="animate-pop-in absolute left-0 top-[44px] z-50 w-[360px] max-w-[92vw] rounded-card border border-border-medium bg-drawer p-4 shadow-popover"
+        className="animate-pop-in fixed z-50 flex flex-col overflow-hidden rounded-card border border-border-medium bg-drawer p-4 shadow-popover"
+        style={{ top: position.top, left: position.left, width: position.width, maxHeight: position.maxHeight }}
       >
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
-          {dayLabel} · set questions
-        </p>
-        <p className="mt-[6px] text-[10px] text-muted">
-          How many questions from each section? {date}
-        </p>
+        <div className="shrink-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+            {dayLabel} · set questions
+          </p>
+          <p className="mt-[6px] text-[10px] text-muted">
+            How many questions from each section? {date}
+          </p>
+        </div>
 
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
           {sections.map((section) => {
             const used = counts[section.id] ?? 0;
             return (
               <div
                 key={section.id}
-                className="flex min-h-[36px] flex-wrap items-center gap-3 rounded-control bg-surface-subtle px-3 py-1"
+                className="grid min-h-[40px] shrink-0 grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-x-2 gap-y-1 rounded-control bg-surface-subtle px-3 py-1"
               >
-                <span className="min-w-[120px] flex-1 truncate text-[11px] font-medium text-primary">
+                <span className="min-w-0 truncate text-[11px] font-medium text-primary">
                   {section.label}
                 </span>
                 <span className="text-[9px] text-muted">{section.remaining} left</span>
@@ -100,8 +143,8 @@ export default function PyqAllocationPanel({
           })}
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-hairline pt-3">
-          <span className="text-[10px] text-muted">
+        <div className="mt-3 flex shrink-0 items-center justify-between gap-3 border-t border-hairline pt-3">
+          <span className="min-w-0 text-[10px] text-muted">
             {nothingLeft
               ? "Every question is already assigned or done."
               : `${total} question${total === 1 ? "" : "s"} selected`}
@@ -120,5 +163,5 @@ export default function PyqAllocationPanel({
         </div>
       </div>
     </>
-  );
+  ), document.body);
 }

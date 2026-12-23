@@ -51,6 +51,7 @@ import {
 } from "../src/lib/date.ts";
 import { SUBJECTS, chaptersOf, findChapter, sortByPriority, categorizeByMarks } from "../src/lib/curriculum.ts";
 import { EXAM_DATE, daysUntilExam } from "../src/lib/exam.ts";
+import { popoverPlacement } from "../src/lib/popoverPosition.ts";
 import {
   STORAGE_KEY,
   STORAGE_VERSION,
@@ -417,6 +418,21 @@ test("gauge percentages guard against a zero target", () => {
   assert.equal(gaugePct(5, 5), 100);
   assert.equal(gaugePct(9, 5), 100);
   assert.equal(gaugePct(1, 3), 33);
+});
+
+test("question allocation popover stays in the viewport and flips above bottom anchors", () => {
+  const lower = popoverPlacement({ top: 680, left: 300 }, { width: 320, height: 720 });
+  assert.equal(lower.width, 296);
+  assert.equal(lower.left, 12);
+  assert.ok(lower.top >= 12);
+  assert.ok(lower.top + lower.maxHeight <= 708);
+  assert.ok(lower.top < 680); // opens above the anchor near the viewport bottom
+
+  const upper = popoverPlacement({ top: 40, left: 8 }, { width: 1280, height: 800 });
+  assert.equal(upper.width, 360);
+  assert.equal(upper.left, 12);
+  assert.equal(upper.top, 84);
+  assert.ok(upper.top + upper.maxHeight <= 788);
 });
 
 /* ------------------------------------------------ daywise + subject roll-up */
